@@ -1,0 +1,69 @@
+class Provas {
+  constructor(gabarito, pesos) {
+    this.gabarito = gabarito;
+    this.pesos = pesos;
+    this.listaDeProvas = [];
+  }
+
+  adicionar(prova) {
+    this.listaDeProvas.push(prova);
+  }
+
+  obterNotas() {
+    return this.listaDeProvas.map((respostasDaProva) => {
+      let nota = 0;
+      for (let i = 0; i < respostasDaProva.length; i++) {
+        if (respostasDaProva[i] === this.gabarito[i]) {
+          // Se houver peso definido para a questão, usa ele, senão usa 1
+          const peso = this.pesos && this.pesos[i] !== undefined ? this.pesos[i] : 1;
+          nota += peso;
+        }
+      }
+      return nota;
+    });
+  }
+
+  media() {
+    const notas = this.obterNotas();
+    if (notas.length === 0) {
+      return 0;
+    }
+    const soma = notas.reduce((acumulador, notaAtual) => acumulador + notaAtual, 0);
+    return soma / notas.length;
+  }
+
+  menores(quantidade = 1) {
+    const notas = this.obterNotas();
+    return notas.sort((a, b) => a - b).slice(0, quantidade);
+  }
+
+  maiores(quantidade = 1) {
+    const notas = this.obterNotas();
+    return notas.sort((a, b) => b - a).slice(0, quantidade);
+  }
+
+  abaixoDe(limite) {
+    const notas = this.obterNotas();
+    return notas.filter((nota) => nota < limite);
+  }
+
+  acimaDe(limite) {
+    const notas = this.obterNotas();
+    return notas.filter((nota) => nota > limite);
+  }
+}
+
+// Exemplo de uso:
+const pweb2 = new Provas(["a", "b", "a", "c", "d"], [2, 2, 2, 2, 2]);
+
+pweb2.adicionar(["a", "b", "a", "b", "b"]); // Nota 6
+pweb2.adicionar(["a", "b", "b", "b", "b"]); // Nota 4
+pweb2.adicionar(["a", "b", "a", "c", "b"]); // Nota 8
+pweb2.adicionar(["a", "b", "a", "c", "d"]); // Nota 10
+
+console.log("Notas de cada aluno:", pweb2.obterNotas());
+console.log("Média da turma:", pweb2.media());
+console.log("A(s) menor(es) nota(s):", pweb2.menores());
+console.log("A(s) maior(es) nota(s):", pweb2.maiores());
+console.log("Notas menores que 5:", pweb2.abaixoDe(5));
+console.log("Notas maiores que 5:", pweb2.acimaDe(5));
